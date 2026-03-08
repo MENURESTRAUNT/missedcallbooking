@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CallRecover AI – Turn Missed Calls Into Booked Customers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #818cf8;
+    --accent: #06b6d4; --accent2: #10b981;
+    --bg: #0a0a0f; --bg2: #111118; --bg3: #16161f;
+    --surface: #1c1c28; --surface2: #22222f;
+    --border: rgba(255,255,255,0.07);
+    --text: #f1f5f9; --text2: #94a3b8; --text3: #64748b;
+    --radius: 16px;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 60px;
+    background: rgba(10,10,15,0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: var(--text); text-decoration: none; }
+  .logo-icon { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .nav-links { display: flex; align-items: center; gap: 36px; }
+  .nav-links a { color: var(--text2); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { display: flex; align-items: center; gap: 12px; }
+  .btn-ghost { padding: 9px 20px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--text2); font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; transition: all 0.2s; }
+  .btn-ghost:hover { background: var(--surface); color: var(--text); }
+  .btn-primary { padding: 9px 20px; border-radius: 8px; background: var(--primary); color: white; font-size: 14px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; transition: all 0.2s; box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 120px 60px 80px; position: relative; overflow: hidden; text-align: center; }
+  .hero-glow { position: absolute; top: -20%; left: 50%; transform: translateX(-50%); width: 800px; height: 600px; background: radial-gradient(ellipse, rgba(99,102,241,0.18) 0%, transparent 70%); pointer-events: none; }
+  .hero-glow2 { position: absolute; bottom: -10%; left: 20%; width: 400px; height: 400px; background: radial-gradient(ellipse, rgba(6,182,212,0.1) 0%, transparent 70%); pointer-events: none; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3); padding: 6px 16px; border-radius: 100px; font-size: 13px; font-weight: 500; color: var(--primary-light); margin-bottom: 28px; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .hero h1 { font-size: clamp(38px, 6vw, 70px); font-weight: 900; line-height: 1.08; letter-spacing: -2px; background: linear-gradient(135deg, #fff 40%, rgba(255,255,255,0.5)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 24px; max-width: 900px; }
+  .hero h1 span { background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 20px; color: var(--text2); max-width: 600px; margin: 0 auto 40px; line-height: 1.6; }
+  .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn-lg { padding: 16px 32px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.25s; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-lg.primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; box-shadow: 0 8px 32px rgba(99,102,241,0.4); }
+  .btn-lg.primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(99,102,241,0.5); }
+  .btn-lg.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-lg.secondary:hover { background: var(--surface2); transform: translateY(-2px); }
+
+  /* HERO DASHBOARD */
+  .hero-dashboard { margin: 64px auto 0; max-width: 920px; border-radius: 20px; border: 1px solid var(--border); overflow: hidden; background: var(--surface); box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05); }
+  .dash-topbar { background: var(--bg3); padding: 14px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot.r{background:#ff5f57} .dot.y{background:#febc2e} .dot.g{background:#28c840}
+  .dash-url { margin-left: 16px; flex: 1; background: var(--surface); border-radius: 6px; padding: 5px 12px; font-size: 12px; color: var(--text3); max-width: 300px; }
+  .dash-body { padding: 24px; display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+  .dash-sidebar { background: var(--bg3); border-radius: 12px; padding: 16px; }
+  .dash-sidebar-logo { font-weight: 800; font-size: 14px; color: var(--text); padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .dash-nav-item { padding: 8px 12px; border-radius: 8px; font-size: 12px; color: var(--text3); margin-bottom: 4px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .dash-nav-item.active { background: rgba(99,102,241,0.15); color: var(--primary-light); }
+  .dash-main { display: flex; flex-direction: column; gap: 14px; }
+  .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .stat-card { background: var(--bg3); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+  .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .stat-value { font-size: 20px; font-weight: 800; color: var(--text); }
+  .stat-change { font-size: 10px; color: var(--accent2); margin-top: 3px; }
+  .mini-table-wrap { background: var(--bg3); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .mini-table-header { padding: 12px 16px; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+  .mini-table table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .mini-table th { padding: 8px 14px; text-align: left; color: var(--text3); font-weight: 500; text-transform: uppercase; font-size: 9px; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  .mini-table td { padding: 9px 14px; color: var(--text2); border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .mini-table tr:last-child td { border-bottom: none; }
+  .status-badge { display: inline-flex; padding: 3px 9px; border-radius: 100px; font-size: 9px; font-weight: 600; }
+  .status-badge.booked { background: rgba(16,185,129,0.15); color: #34d399; }
+  .status-badge.callback { background: rgba(6,182,212,0.15); color: #22d3ee; }
+  .status-badge.waiting { background: rgba(234,179,8,0.15); color: #fbbf24; }
+
+  /* SECTIONS */
+  section { padding: 96px 60px; position: relative; }
+  .section-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.25); padding: 5px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; color: var(--primary-light); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 20px; }
+  .section-title { font-size: clamp(28px, 4vw, 48px); font-weight: 800; line-height: 1.15; letter-spacing: -1px; color: var(--text); margin-bottom: 16px; }
+  .section-sub { font-size: 18px; color: var(--text2); max-width: 560px; line-height: 1.7; }
+
+  /* PROBLEM */
+  .problem { background: var(--bg2); }
+  .problem-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .problem-points { display: flex; flex-direction: column; gap: 16px; margin-top: 36px; }
+  .problem-point { display: flex; gap: 16px; align-items: flex-start; padding: 20px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); transition: border-color 0.3s; }
+  .problem-point:hover { border-color: rgba(99,102,241,0.3); }
+  .problem-icon { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .problem-point h4 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .problem-point p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .stat-highlight { background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(239,68,68,0.03)); border: 1px solid rgba(239,68,68,0.2); border-radius: 20px; padding: 40px; text-align: center; }
+  .big-num { font-size: 88px; font-weight: 900; background: linear-gradient(135deg, #f87171, #fca5a5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .big-label { font-size: 18px; color: var(--text2); margin-top: 12px; line-height: 1.5; }
+  .big-sub { font-size: 14px; color: var(--text3); margin-top: 8px; }
+
+  /* SOLUTION */
+  .solution { background: var(--bg); }
+  .solution-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .message-preview { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px; box-shadow: 0 25px 60px rgba(99,102,241,0.1); }
+  .msg-header { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .msg-avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .msg-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .msg-meta { font-size: 11px; color: var(--text3); }
+  .msg-bubble { background: var(--bg3); border-radius: 0 14px 14px 14px; padding: 16px; font-size: 14px; color: var(--text2); line-height: 1.6; margin-bottom: 16px; border: 1px solid var(--border); }
+  .msg-actions { display: flex; flex-direction: column; gap: 8px; }
+  .msg-btn { padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500; border: 1px solid; cursor: pointer; text-align: center; display: flex; align-items: center; gap: 8px; justify-content: center; transition: all 0.2s; }
+  .msg-btn.green { border-color: rgba(16,185,129,0.4); color: #34d399; background: rgba(16,185,129,0.08); }
+  .msg-btn.blue { border-color: rgba(6,182,212,0.4); color: #22d3ee; background: rgba(6,182,212,0.08); }
+  .msg-btn.purple { border-color: rgba(99,102,241,0.4); color: var(--primary-light); background: rgba(99,102,241,0.08); }
+
+  /* FEATURES */
+  .features { background: var(--bg2); }
+  .features-inner { max-width: 1200px; margin: 0 auto; }
+  .features-header { text-align: center; margin-bottom: 60px; }
+  .features-header .section-sub { margin: 0 auto; }
+  .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; transition: all 0.3s; position: relative; overflow: hidden; }
+  .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(99,102,241,0.5), transparent); opacity: 0; transition: opacity 0.3s; }
+  .feature-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-4px); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+  .feature-card h3 { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .feature-card p { font-size: 14px; color: var(--text2); line-height: 1.7; }
+  .feature-card.wide { grid-column: span 2; }
+
+  /* FLOW */
+  .flow { background: var(--bg); }
+  .flow-inner { max-width: 1100px; margin: 0 auto; }
+  .flow-header { text-align: center; margin-bottom: 60px; }
+  .flow-steps { display: flex; align-items: flex-start; position: relative; }
+  .flow-steps::before { content: ''; position: absolute; top: 36px; left: 72px; right: 72px; height: 2px; background: linear-gradient(90deg, var(--primary), var(--accent)); opacity: 0.3; }
+  .flow-step { flex: 1; text-align: center; padding: 0 12px; }
+  .flow-num { width: 72px; height: 72px; border-radius: 50%; background: var(--surface); border: 2px solid rgba(99,102,241,0.4); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px; position: relative; z-index: 1; transition: all 0.3s; }
+  .flow-step:hover .flow-num { background: rgba(99,102,241,0.2); border-color: var(--primary); box-shadow: 0 0 20px rgba(99,102,241,0.3); }
+  .flow-step h4 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .flow-step p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* DASHBOARD SECTION */
+  .dashboard-section { background: var(--bg2); }
+  .dashboard-inner { max-width: 1200px; margin: 0 auto; }
+  .dashboard-header { text-align: center; margin-bottom: 56px; }
+  .full-dashboard { background: var(--surface); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04); }
+  .full-dash-topbar { background: var(--bg3); padding: 14px 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+  .full-dash-body { display: flex; min-height: 480px; }
+  .full-sidebar { width: 210px; background: var(--bg3); padding: 20px 14px; border-right: 1px solid var(--border); flex-shrink: 0; }
+  .full-sidebar-logo { font-weight: 800; font-size: 13px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .sidebar-section-label { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin: 14px 0 6px 10px; }
+  .sidebar-item { padding: 8px 10px; border-radius: 8px; font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 2px; transition: all 0.2s; }
+  .sidebar-item:hover { background: var(--surface); color: var(--text2); }
+  .sidebar-item.active { background: rgba(99,102,241,0.15); color: var(--primary-light); }
+  .dot-badge { margin-left: auto; background: var(--primary); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 100px; }
+  .full-content { flex: 1; padding: 24px; overflow-x: auto; }
+  .content-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .content-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .content-date { font-size: 12px; color: var(--text3); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi-card { background: var(--bg3); border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+  .kpi-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+  .kpi-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .kpi-val { font-size: 26px; font-weight: 800; color: var(--text); }
+  .kpi-change { font-size: 11px; margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+  .kpi-change.up { color: var(--accent2); } .kpi-change.warn { color: #f59e0b; }
+  .table-section { background: var(--bg3); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .table-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .table-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .table-actions { display: flex; gap: 8px; }
+  .tbl-btn { padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 500; border: 1px solid var(--border); background: var(--surface); color: var(--text2); cursor: pointer; }
+  .tbl-btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
+  table.main-table { width: 100%; border-collapse: collapse; }
+  table.main-table th { padding: 10px 18px; text-align: left; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.2); }
+  table.main-table td { padding: 12px 18px; font-size: 12px; color: var(--text2); border-bottom: 1px solid rgba(255,255,255,0.03); }
+  table.main-table tr:last-child td { border-bottom: none; }
+  table.main-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .customer-cell { display: flex; align-items: center; gap: 10px; }
+  .customer-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: white; flex-shrink: 0; }
+  .customer-name { font-weight: 600; color: var(--text); font-size: 12px; }
+  .customer-loc { font-size: 10px; color: var(--text3); }
+
+  /* USE CASES */
+  .usecases { background: var(--bg); }
+  .usecases-inner { max-width: 1200px; margin: 0 auto; }
+  .usecases-header { text-align: center; margin-bottom: 56px; }
+  .usecases-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; }
+  .usecase-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; text-align: center; transition: all 0.3s; }
+  .usecase-card:hover { border-color: rgba(99,102,241,0.3); transform: translateY(-4px); }
+  .usecase-emoji { font-size: 36px; margin-bottom: 14px; display: block; }
+  .usecase-card h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .usecase-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* BENEFITS */
+  .benefits { background: var(--bg3); }
+  .benefits-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .benefit-list { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
+  .benefit-item { display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+  .benefit-check { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); display: flex; align-items: center; justify-content: center; color: var(--accent2); font-size: 13px; }
+  .benefit-item p { font-size: 14px; color: var(--text); font-weight: 500; }
+  .channel-visual { background: var(--surface); border-radius: 20px; padding: 32px; border: 1px solid var(--border); }
+  .channel-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 20px; }
+  .channel-row { display: flex; gap: 12px; align-items: center; padding: 14px; background: var(--bg3); border-radius: 12px; border: 1px solid var(--border); margin-bottom: 10px; transition: border-color 0.3s; }
+  .channel-row:hover { border-color: rgba(99,102,241,0.3); }
+  .channel-logo { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .channel-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .channel-desc { font-size: 11px; color: var(--text3); }
+  .channel-status { font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+  .channel-status.live { background: rgba(16,185,129,0.15); color: #34d399; }
+  .conv-bar { background: rgba(99,102,241,0.05); border: 1px solid rgba(99,102,241,0.15); border-radius: 14px; padding: 20px; margin-top: 20px; }
+  .conv-bar-label { font-size: 12px; color: var(--text3); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .conv-bar-track { height: 8px; background: var(--surface); border-radius: 100px; overflow: hidden; }
+  .conv-bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--primary), var(--accent)); }
+
+  /* PRICING */
+  .pricing { background: var(--bg2); }
+  .pricing-inner { max-width: 1060px; margin: 0 auto; }
+  .pricing-header { text-align: center; margin-bottom: 52px; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; align-items: start; }
+  .pricing-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 36px; position: relative; transition: all 0.3s; }
+  .pricing-card:hover { transform: translateY(-4px); }
+  .pricing-card.featured { background: linear-gradient(145deg, rgba(99,102,241,0.1), rgba(6,182,212,0.04)); border-color: rgba(99,102,241,0.4); transform: scale(1.03); }
+  .pricing-card.featured:hover { transform: scale(1.03) translateY(-4px); }
+  .popular-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--primary), var(--accent)); color: white; font-size: 11px; font-weight: 700; padding: 4px 16px; border-radius: 100px; white-space: nowrap; }
+  .plan-name { font-size: 13px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .plan-price { font-size: 42px; font-weight: 900; color: var(--text); line-height: 1; margin-bottom: 4px; }
+  .plan-price span { font-size: 15px; font-weight: 400; color: var(--text3); }
+  .plan-desc { font-size: 13px; color: var(--text2); margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .plan-features li { display: flex; gap: 10px; font-size: 14px; color: var(--text2); align-items: flex-start; }
+  .plan-features li::before { content: '✓'; color: var(--accent2); font-weight: 700; flex-shrink: 0; }
+  .plan-cta { width: 100%; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all 0.25s; text-align: center; }
+  .plan-cta.outline { background: transparent; border: 1.5px solid var(--border); color: var(--text2); }
+  .plan-cta.outline:hover { background: var(--surface2); border-color: var(--primary); color: var(--text); }
+  .plan-cta.solid { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 8px 24px rgba(99,102,241,0.35); }
+  .plan-cta.solid:hover { box-shadow: 0 12px 32px rgba(99,102,241,0.5); transform: translateY(-1px); }
+
+  /* FINAL CTA */
+  .final-cta { background: var(--bg); text-align: center; padding: 120px 60px; position: relative; overflow: hidden; }
+  .final-cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 700px; height: 400px; background: radial-gradient(ellipse, rgba(99,102,241,0.15) 0%, transparent 70%); pointer-events: none; }
+  .final-cta h2 { font-size: clamp(32px, 5vw, 58px); font-weight: 900; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; background: linear-gradient(135deg, #fff 50%, rgba(255,255,255,0.6)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .final-cta p { font-size: 18px; color: var(--text2); margin-bottom: 40px; }
+
+  /* FOOTER */
+  footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 36px 60px; display: flex; justify-content: space-between; align-items: center; }
+  footer p { font-size: 13px; color: var(--text3); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.7s ease forwards; }
+  .delay-1{animation-delay:0.1s;opacity:0} .delay-2{animation-delay:0.2s;opacity:0}
+  .delay-3{animation-delay:0.3s;opacity:0} .delay-4{animation-delay:0.4s;opacity:0}
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    section { padding: 64px 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .problem-inner, .solution-inner, .benefits-inner { grid-template-columns: 1fr; gap: 40px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card.wide { grid-column: span 1; }
+    .flow-steps { flex-direction: column; gap: 24px; }
+    .flow-steps::before { display: none; }
+    .usecases-grid { grid-template-columns: 1fr 1fr; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: none; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .dash-body { grid-template-columns: 1fr; }
+    .dash-sidebar { display: none; }
+    .full-sidebar { display: none; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">📞</div>
+    CallRecover<span style="color:var(--primary-light)">AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#usecases">Use Cases</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <div class="nav-cta">
+    <a href="#" class="btn-ghost">Sign In</a>
+    <a href="#pricing" class="btn-primary">Get Started →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div style="position:relative;z-index:1;width:100%;max-width:1200px;margin:0 auto;">
+    <div class="badge fade-up delay-1">
+      <span class="badge-dot"></span>
+      AI-Powered Missed Call Recovery
+    </div>
+    <h1 class="fade-up delay-2">Turn Missed Calls Into<br /><span>Booked Customers</span><br />Automatically</h1>
+    <p class="hero-sub fade-up delay-3">AI instantly responds to missed calls with smart messages that recover lost customers and generate bookings — no staff required.</p>
+    <div class="hero-actions fade-up delay-4">
+      <a href="#dashboard" class="btn-lg primary">▶ See Live Demo</a>
+      <a href="#dashboard" class="btn-lg secondary">⬜ View Dashboard</a>
+    </div>
+    <!-- hero dashboard preview -->
+    <div class="hero-dashboard fade-up" style="animation-delay:0.5s;opacity:0">
+      <div class="dash-topbar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="dash-url">app.callrecoverai.com/dashboard</div>
+        <div style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+          <div style="width:7px;height:7px;border-radius:50%;background:#34d399;animation:pulse 2s infinite"></div>
+          <span style="font-size:11px;color:#34d399">Live</span>
+        </div>
+      </div>
+      <div class="dash-body">
+        <div class="dash-sidebar">
+          <div class="dash-sidebar-logo">
+            <div style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:13px">📞</div>
+            CallRecoverAI
+          </div>
+          <div class="dash-nav-item active">📊 Overview</div>
+          <div class="dash-nav-item">📞 Missed Calls</div>
+          <div class="dash-nav-item">💬 Messages</div>
+          <div class="dash-nav-item">📅 Bookings</div>
+          <div class="dash-nav-item">⚙️ Automation</div>
+        </div>
+        <div class="dash-main">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-label">Total Calls</div>
+              <div class="stat-value">1,248</div>
+              <div class="stat-change">↑ 12% this month</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Missed</div>
+              <div class="stat-value" style="color:#f87171">312</div>
+              <div class="stat-change" style="color:#f87171">25% miss rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Recovered</div>
+              <div class="stat-value" style="color:#34d399">198</div>
+              <div class="stat-change">↑ 24 this week</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Conv. Rate</div>
+              <div class="stat-value" style="color:#818cf8">63%</div>
+              <div class="stat-change">↑ 8% vs last mo.</div>
+            </div>
+          </div>
+          <div class="mini-table-wrap">
+            <div class="mini-table-header">
+              Recent Missed Call Leads
+              <span style="font-size:10px;background:rgba(99,102,241,0.15);color:var(--primary-light);padding:3px 9px;border-radius:100px">3 new</span>
+            </div>
+            <div class="mini-table">
+              <table>
+                <thead><tr><th>Customer</th><th>Phone</th><th>Time</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Rahul Sharma</td><td>987XXX XXXX</td><td>10:42 AM</td><td><span class="status-badge callback">Callback Req.</span></td></tr>
+                  <tr><td>Ananya Gupta</td><td>989XXX XXXX</td><td>1:18 PM</td><td><span class="status-badge booked">Appt. Booked</span></td></tr>
+                  <tr><td>Karan Singh</td><td>981XXX XXXX</td><td>3:06 PM</td><td><span class="status-badge waiting">Waiting</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="problem-inner">
+    <div class="reveal">
+      <div class="section-tag">The Problem</div>
+      <h2 class="section-title">Every Missed Call Is a Lost Customer</h2>
+      <p class="section-sub">When your staff is busy, your phone goes unanswered — and your competitor picks up that customer instead.</p>
+      <div class="problem-points">
+        <div class="problem-point">
+          <div class="problem-icon" style="background:rgba(239,68,68,0.1)">👥</div>
+          <div>
+            <h4>Staff Are Too Busy</h4>
+            <p>During peak hours, your team is serving customers in-person and cannot answer every incoming call.</p>
+          </div>
+        </div>
+        <div class="problem-point">
+          <div class="problem-icon" style="background:rgba(251,191,36,0.1)">🌙</div>
+          <div>
+            <h4>After-Hours Calls</h4>
+            <p>Customers call outside working hours. Without automated response, they call your competitor instead.</p>
+          </div>
+        </div>
+        <div class="problem-point">
+          <div class="problem-icon" style="background:rgba(99,102,241,0.1)">📵</div>
+          <div>
+            <h4>Unattended Phones</h4>
+            <p>Phones left unattended during busy periods silently lose potential customers every single day.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="stat-highlight">
+        <div class="big-num">40%</div>
+        <div class="big-label">of potential customers are<br/>lost due to missed calls</div>
+        <div class="big-sub">Industry Research · 2024</div>
+        <div style="margin-top:24px;background:rgba(239,68,68,0.07);border-radius:12px;padding:20px;">
+          <div style="font-size:13px;color:var(--text2);line-height:2">
+            📉 &nbsp;312 missed calls last month<br/>
+            💸 &nbsp;~₹4.7L in potential revenue lost<br/>
+            📞 &nbsp;Customers tried calling 1.4x avg.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="solution" id="solution">
+  <div class="solution-inner">
+    <div class="reveal">
+      <div class="section-tag">The Solution</div>
+      <h2 class="section-title">AI That Instantly Responds to Missed Calls</h2>
+      <p class="section-sub">The moment a call is missed, our AI sends a personalised message that keeps the customer engaged and converts them into a booking.</p>
+      <div style="margin-top:32px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--text2)">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(99,102,241,0.15);display:flex;align-items:center;justify-content:center;color:var(--primary-light);font-weight:700;flex-shrink:0">1</div>
+          Customer calls your business number
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--text2)">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;color:#f87171;font-weight:700;flex-shrink:0">2</div>
+          Call goes unanswered
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;font-size:14px;color:var(--accent2)">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(16,185,129,0.1);display:flex;align-items:center;justify-content:center;color:var(--accent2);font-weight:700;flex-shrink:0">3</div>
+          <strong>AI instantly sends a recovery message within seconds</strong>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="message-preview">
+        <div class="msg-header">
+          <div class="msg-avatar">🤖</div>
+          <div>
+            <div class="msg-name">CallRecover AI</div>
+            <div class="msg-meta">via SMS & WhatsApp · Just now</div>
+          </div>
+          <div style="margin-left:auto;font-size:10px;background:rgba(16,185,129,0.15);color:#34d399;padding:3px 10px;border-radius:100px">Sent automatically</div>
+        </div>
+        <div class="msg-bubble">
+          Hi! 👋 We noticed we missed your call at <strong>Dr. Sharma's Clinic</strong>.<br/><br/>
+          We're sorry we couldn't pick up! How can we help you today?
+        </div>
+        <div class="msg-actions">
+          <div class="msg-btn green">📅 Book an Appointment</div>
+          <div class="msg-btn blue">📞 Request a Callback</div>
+          <div class="msg-btn purple">🔍 View Services & Menu</div>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:var(--bg3);border-radius:8px;font-size:11px;color:var(--text3);display:flex;gap:8px;align-items:center">
+          ✅ Message delivered · Customer response rate: <strong style="color:var(--accent2)">63%</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-inner">
+    <div class="features-header reveal">
+      <div class="section-tag">Features</div>
+      <h2 class="section-title">Everything You Need to Recover Lost Leads</h2>
+      <p class="section-sub">A complete AI-powered system that detects, responds, follows up, and converts missed calls into booked customers.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(99,102,241,0.15)">⚡</div>
+        <h3>Instant Missed Call Detection</h3>
+        <p>The system automatically detects missed calls from your business number within seconds. No manual monitoring needed — the AI works 24/7 around the clock.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.1s">
+        <div class="feature-icon" style="background:rgba(6,182,212,0.15)">💬</div>
+        <h3>Smart Recovery Messages</h3>
+        <p>Customers instantly receive a personalised, friendly message with actionable buttons — Book Appointment, Call Me Back, or View Services.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.2s">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.15)">📲</div>
+        <h3>WhatsApp & SMS Automation</h3>
+        <p>Reach customers on their preferred channel — WhatsApp, SMS, or website chat. All messages tracked in one unified dashboard.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon" style="background:rgba(251,191,36,0.15)">🎯</div>
+        <h3>Automatic Lead Capture</h3>
+        <p>Every missed call becomes a saved lead profile with name, phone, timestamp, and status — all automatically captured and organised.</p>
+      </div>
+      <div class="feature-card wide reveal" style="transition-delay:0.1s">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center">
+          <div>
+            <div class="feature-icon" style="background:rgba(168,85,247,0.15)">🔁</div>
+            <h3>AI Smart Follow-Up</h3>
+            <p>If a customer doesn't respond, our AI automatically sends a gentle follow-up — maximising recovery without any manual effort.</p>
+            <div style="margin-top:16px;background:var(--bg3);border-radius:10px;padding:14px;border:1px solid var(--border)">
+              <div style="font-size:10px;color:var(--text3);margin-bottom:5px">Follow-up message · 2 hrs later</div>
+              <div style="font-size:13px;color:var(--text2)">👋 Just checking in — we'd love to help you. Still looking to book an appointment?</div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg3);padding:12px 16px;border-radius:10px;border:1px solid var(--border)">
+                <span style="font-size:13px;color:var(--text2)">First message sent</span>
+                <span style="font-size:12px;color:var(--accent2)">Instantly</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg3);padding:12px 16px;border-radius:10px;border:1px solid var(--border)">
+                <span style="font-size:13px;color:var(--text2)">Follow-up #1</span>
+                <span style="font-size:12px;color:#fbbf24">2 hrs later</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg3);padding:12px 16px;border-radius:10px;border:1px solid var(--border)">
+                <span style="font-size:13px;color:var(--text2)">Follow-up #2</span>
+                <span style="font-size:12px;color:#f87171">Next day</span>
+              </div>
+              <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);padding:12px 16px;border-radius:10px;text-align:center">
+                <span style="font-size:13px;color:var(--accent2)">✓ 63% average recovery rate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FLOW -->
+<section class="flow" id="flow">
+  <div class="flow-inner">
+    <div class="flow-header reveal">
+      <div class="section-tag">How It Works</div>
+      <h2 class="section-title">5 Steps, Zero Manual Work</h2>
+      <p class="section-sub" style="margin:0 auto">Fully automated from missed call to confirmed booking.</p>
+    </div>
+    <div class="flow-steps reveal" style="transition-delay:0.1s">
+      <div class="flow-step">
+        <div class="flow-num">📞</div>
+        <h4>Customer Calls</h4>
+        <p>A customer dials your business number at any time of day.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="border-color:rgba(239,68,68,0.4)">❌</div>
+        <h4>Call Is Missed</h4>
+        <p>Staff are busy or unavailable. The call goes unanswered.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="border-color:rgba(6,182,212,0.4)">⚡</div>
+        <h4>AI Responds</h4>
+        <p>Within seconds, AI sends a personalised recovery message.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="border-color:rgba(16,185,129,0.4)">👆</div>
+        <h4>Customer Replies</h4>
+        <p>Customer taps an option — book, callback, or view services.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num" style="border-color:rgba(168,85,247,0.4)">✅</div>
+        <h4>Lead Converted</h4>
+        <p>Booking or callback is created automatically in your dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FULL DASHBOARD -->
+<section class="dashboard-section" id="dashboard">
+  <div class="dashboard-inner">
+    <div class="dashboard-header reveal">
+      <div class="section-tag">Dashboard</div>
+      <h2 class="section-title">Complete Visibility, Zero Guesswork</h2>
+      <p class="section-sub" style="margin:0 auto">Track every missed call, recovery attempt, and conversion in real time from one powerful dashboard.</p>
+    </div>
+    <div class="full-dashboard reveal" style="transition-delay:0.1s">
+      <div class="full-dash-topbar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div style="margin-left:16px;flex:1;background:var(--surface);border-radius:6px;padding:5px 12px;font-size:12px;color:var(--text3);max-width:320px">app.callrecoverai.com/dashboard</div>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+          <div style="font-size:12px;color:var(--text3)">Dr. Sharma's Clinic ▾</div>
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">DS</div>
+        </div>
+      </div>
+      <div class="full-dash-body">
+        <div class="full-sidebar">
+          <div class="full-sidebar-logo">
+            <div style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:13px">📞</div>
+            CallRecoverAI
+          </div>
+          <div class="sidebar-section-label">Main</div>
+          <div class="sidebar-item active">📊 &nbsp;Overview</div>
+          <div class="sidebar-item">📞 &nbsp;Missed Calls <span class="dot-badge">12</span></div>
+          <div class="sidebar-item">💬 &nbsp;Messages</div>
+          <div class="sidebar-item">📅 &nbsp;Bookings</div>
+          <div class="sidebar-section-label">Automation</div>
+          <div class="sidebar-item">⚡ &nbsp;Flow Builder</div>
+          <div class="sidebar-item">🔁 &nbsp;Follow-Ups</div>
+          <div class="sidebar-section-label">Settings</div>
+          <div class="sidebar-item">⚙️ &nbsp;Configuration</div>
+          <div class="sidebar-item">📈 &nbsp;Analytics</div>
+        </div>
+        <div class="full-content">
+          <div class="content-header">
+            <div>
+              <div class="content-title">Overview Dashboard</div>
+              <div class="content-date">March 2026 · Dr. Sharma's Clinic, Delhi</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <div class="tbl-btn">Export ↓</div>
+              <div class="tbl-btn tbl-btn-primary">+ Add Location</div>
+            </div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:rgba(99,102,241,0.15)">📞</div>
+              <div class="kpi-label">Total Calls</div>
+              <div class="kpi-val" id="k1">1,248</div>
+              <div class="kpi-change up">↑ 12% vs last month</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:rgba(239,68,68,0.12)">📵</div>
+              <div class="kpi-label">Missed Calls</div>
+              <div class="kpi-val" style="color:#f87171" id="k2">312</div>
+              <div class="kpi-change warn">25% miss rate</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:rgba(16,185,129,0.15)">✅</div>
+              <div class="kpi-label">Recovered</div>
+              <div class="kpi-val" style="color:#34d399" id="k3">198</div>
+              <div class="kpi-change up">↑ 24 this week</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon" style="background:rgba(168,85,247,0.15)">🎯</div>
+              <div class="kpi-label">Conv. Rate</div>
+              <div class="kpi-val" style="color:#c084fc">63%</div>
+              <div class="kpi-change up">↑ 8% this month</div>
+            </div>
+          </div>
+          <div class="table-section">
+            <div class="table-header">
+              <div class="table-title">Recent Missed Call Leads</div>
+              <div class="table-actions">
+                <div class="tbl-btn">Filter ▾</div>
+                <div class="tbl-btn tbl-btn-primary">Send Follow-Up</div>
+              </div>
+            </div>
+            <table class="main-table">
+              <thead>
+                <tr><th>Customer</th><th>Phone</th><th>Missed At</th><th>Channel</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="customer-cell"><div class="customer-avatar" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">RS</div><div><div class="customer-name">Rahul Sharma</div><div class="customer-loc">New Delhi</div></div></div></td>
+                  <td>987XXX XXXX</td><td>10:42 AM · Today</td>
+                  <td><span style="font-size:12px">💬 WhatsApp</span></td>
+                  <td><span class="status-badge callback">Callback Requested</span></td>
+                  <td><span class="tbl-btn" style="cursor:pointer">📞 Call</span></td>
+                </tr>
+                <tr>
+                  <td><div class="customer-cell"><div class="customer-avatar" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">AG</div><div><div class="customer-name">Ananya Gupta</div><div class="customer-loc">Gurgaon</div></div></div></td>
+                  <td>989XXX XXXX</td><td>1:18 PM · Today</td>
+                  <td><span style="font-size:12px">📱 SMS</span></td>
+                  <td><span class="status-badge booked">Appointment Booked</span></td>
+                  <td><span class="tbl-btn" style="cursor:pointer">👁 View</span></td>
+                </tr>
+                <tr>
+                  <td><div class="customer-cell"><div class="customer-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">KS</div><div><div class="customer-name">Karan Singh</div><div class="customer-loc">Noida</div></div></div></td>
+                  <td>981XXX XXXX</td><td>3:06 PM · Today</td>
+                  <td><span style="font-size:12px">💬 WhatsApp</span></td>
+                  <td><span class="status-badge waiting">Waiting Response</span></td>
+                  <td><span class="tbl-btn tbl-btn-primary" style="cursor:pointer">Send Follow-Up</span></td>
+                </tr>
+                <tr>
+                  <td><div class="customer-cell"><div class="customer-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">PM</div><div><div class="customer-name">Priya Mehta</div><div class="customer-loc">Dwarka</div></div></div></td>
+                  <td>977XXX XXXX</td><td>4:51 PM · Today</td>
+                  <td><span style="font-size:12px">📱 SMS</span></td>
+                  <td><span class="status-badge booked">Appointment Booked</span></td>
+                  <td><span class="tbl-btn" style="cursor:pointer">👁 View</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section class="usecases" id="usecases">
+  <div class="usecases-inner">
+    <div class="usecases-header reveal">
+      <div class="section-tag">Industry Use Cases</div>
+      <h2 class="section-title">Built for Every Local Business</h2>
+      <p class="section-sub" style="margin:0 auto">Whether you run a clinic, restaurant, salon, or repair shop — CallRecoverAI works for you.</p>
+    </div>
+    <div class="usecases-grid">
+      <div class="usecase-card reveal"><span class="usecase-emoji">🏥</span><h3>Clinics & Hospitals</h3><p>Recover patients who call to book appointments. Never miss a patient inquiry, even during packed consultation hours.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.1s"><span class="usecase-emoji">🍽️</span><h3>Restaurants</h3><p>Convert missed calls into table bookings or food orders instantly. Fill tables automatically during the dinner rush.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.2s"><span class="usecase-emoji">💇</span><h3>Salons & Spas</h3><p>Capture haircut, beauty, and treatment bookings automatically. Let your stylists focus on clients while AI handles inquiries.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.3s"><span class="usecase-emoji">🔧</span><h3>Service Businesses</h3><p>Convert repair and maintenance inquiries into confirmed appointments with zero manual follow-up required.</p></div>
+      <div class="usecase-card reveal"><span class="usecase-emoji">🏋️</span><h3>Gyms & Fitness</h3><p>Recover membership inquiries and class bookings. AI follows up so no potential member slips away.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.1s"><span class="usecase-emoji">🏫</span><h3>Education & Coaching</h3><p>Capture every parent and student inquiry automatically. Convert missed admissions calls into enrolled students.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.2s"><span class="usecase-emoji">🏨</span><h3>Hotels & Hospitality</h3><p>Fill rooms and event bookings faster by automatically recovering missed reservation calls around the clock.</p></div>
+      <div class="usecase-card reveal" style="transition-delay:0.3s"><span class="usecase-emoji">🛒</span><h3>Retail & Shops</h3><p>Answer product inquiries and order calls automatically, converting them into confirmed purchases and visits.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits" id="benefits">
+  <div class="benefits-inner">
+    <div class="reveal">
+      <div class="section-tag">Benefits</div>
+      <h2 class="section-title">Grow Revenue Without Hiring More Staff</h2>
+      <p class="section-sub">Let AI handle missed call recovery so your team can focus on delivering great service.</p>
+      <div class="benefit-list">
+        <div class="benefit-item"><div class="benefit-check">✓</div><p>Recover lost customers automatically — 24 hours a day, 7 days a week</p></div>
+        <div class="benefit-item"><div class="benefit-check">✓</div><p>Increase bookings and appointments without additional marketing spend</p></div>
+        <div class="benefit-item"><div class="benefit-check">✓</div><p>Improve customer experience with instant, personalised responses</p></div>
+        <div class="benefit-item"><div class="benefit-check">✓</div><p>Capture and organise every missed call lead automatically in the dashboard</p></div>
+        <div class="benefit-item"><div class="benefit-check">✓</div><p>Never lose another potential customer to a competitor again</p></div>
+      </div>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <div class="channel-visual">
+        <div class="channel-title">Active Recovery Channels</div>
+        <div class="channel-row">
+          <div class="channel-logo" style="background:rgba(37,211,102,0.15)">💬</div>
+          <div style="flex:1"><div class="channel-name">WhatsApp Business</div><div class="channel-desc">Primary channel · Highest open rates</div></div>
+          <div class="channel-status live">Live</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-logo" style="background:rgba(6,182,212,0.12)">📱</div>
+          <div style="flex:1"><div class="channel-name">SMS Messages</div><div class="channel-desc">Fallback channel · Works on all phones</div></div>
+          <div class="channel-status live">Live</div>
+        </div>
+        <div class="channel-row">
+          <div class="channel-logo" style="background:rgba(99,102,241,0.12)">🌐</div>
+          <div style="flex:1"><div class="channel-name">Website Chat</div><div class="channel-desc">Embedded assistant on your website</div></div>
+          <div class="channel-status live">Live</div>
+        </div>
+        <div class="conv-bar">
+          <div class="conv-bar-label">
+            <span>Recovery Rate This Month</span>
+            <span style="color:var(--accent2);font-weight:700">63%</span>
+          </div>
+          <div class="conv-bar-track"><div class="conv-bar-fill" style="width:63%"></div></div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text3)">198 of 312 missed calls successfully recovered</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-header reveal">
+      <div class="section-tag">Pricing</div>
+      <h2 class="section-title">Simple, Transparent Pricing</h2>
+      <p class="section-sub" style="margin:0 auto">No hidden fees. No setup charges. Start recovering missed calls in under 10 minutes.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">₹1,999 <span>/ month</span></div>
+        <div class="plan-desc">Perfect for small businesses getting started with missed call recovery.</div>
+        <ul class="plan-features">
+          <li>Missed call detection</li>
+          <li>SMS recovery messages</li>
+          <li>Up to 100 missed calls/mo</li>
+          <li>Basic lead dashboard</li>
+          <li>1 business number</li>
+          <li>Email support</li>
+        </ul>
+        <button class="plan-cta outline">Get Started Free</button>
+      </div>
+      <div class="pricing-card featured reveal" style="transition-delay:0.1s">
+        <div class="popular-badge">⭐ Most Popular</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-price">₹3,999 <span>/ month</span></div>
+        <div class="plan-desc">The complete solution for growing businesses wanting maximum recovery.</div>
+        <ul class="plan-features">
+          <li>Everything in Starter</li>
+          <li>WhatsApp automation</li>
+          <li>Smart follow-up sequences</li>
+          <li>Up to 500 missed calls/mo</li>
+          <li>Full lead management dashboard</li>
+          <li>Booking integration</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="plan-cta solid">Start Free Trial</button>
+      </div>
+      <div class="pricing-card reveal" style="transition-delay:0.2s">
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">₹6,999 <span>/ month</span></div>
+        <div class="plan-desc">Enterprise-grade AI for multi-location businesses needing full control.</div>
+        <ul class="plan-features">
+          <li>Everything in Growth</li>
+          <li>AI response optimisation</li>
+          <li>Advanced analytics & reports</li>
+          <li>Unlimited missed calls</li>
+          <li>Multi-location support</li>
+          <li>Custom message templates</li>
+          <li>Dedicated account manager</li>
+          <li>API access</li>
+        </ul>
+        <button class="plan-cta outline">Contact Sales</button>
+      </div>
+    </div>
+    <div class="reveal" style="text-align:center;margin-top:36px">
+      <p style="font-size:14px;color:var(--text3)">All plans include a 14-day free trial · No credit card required · Cancel anytime</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div style="position:relative;z-index:1">
+    <div class="section-tag" style="margin:0 auto 20px;display:inline-flex">🚀 Start Today</div>
+    <h2 class="reveal">Never Lose Another Customer<br />Because of a Missed Call</h2>
+    <p class="reveal">Join 1,200+ local businesses already using CallRecoverAI to recover lost leads automatically.</p>
+    <div class="reveal" style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a href="#pricing" class="btn-lg primary">Start Recovering Missed Calls →</a>
+      <a href="#dashboard" class="btn-lg secondary">See Live Demo</a>
+    </div>
+    <div class="reveal" style="margin-top:32px;display:flex;gap:32px;justify-content:center;flex-wrap:wrap">
+      <div style="font-size:13px;color:var(--text3)">✅ 14-day free trial</div>
+      <div style="font-size:13px;color:var(--text3)">✅ No credit card needed</div>
+      <div style="font-size:13px;color:var(--text3)">✅ Setup in 10 minutes</div>
+      <div style="font-size:13px;color:var(--text3)">✅ Cancel anytime</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">
+    <div class="logo-icon">📞</div>
+    CallRecover<span style="color:var(--primary-light)">AI</span>
+  </div>
+  <p>© 2026 CallRecoverAI · Built for local businesses across India</p>
+  <div style="display:flex;gap:20px">
+    <a href="#" style="font-size:13px;color:var(--text3);text-decoration:none">Privacy</a>
+    <a href="#" style="font-size:13px;color:var(--text3);text-decoration:none">Terms</a>
+    <a href="#" style="font-size:13px;color:var(--text3);text-decoration:none">Contact</a>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => obs.observe(el));
+
+  // Active nav on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
+    navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#'+cur ? 'var(--text)' : ''; });
+  });
+</script>
+</body>
+</html>
